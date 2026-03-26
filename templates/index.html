@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MS Suite Document Generator</title>
+    <link rel="stylesheet" href="../static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">MS Suite</p>
+          <h1>Generate Word, Excel, and PDF files with precise text placement.</h1>
+          <p>
+            Type your content, choose the output format, decide where the text
+            should appear, preview it, and download the generated file.
+          </p>
+        </div>
+      </header>
+
+      <div id="backend-banner" class="backend-banner hidden" role="status" aria-live="polite">
+        <strong id="backend-banner-title">Backend offline</strong>
+        <span id="backend-banner-text">
+          Start the Python server with <code>python app.py</code>, then refresh this page.
+        </span>
+      </div>
+
+      <main class="workspace">
+        <section class="panel">
+          <form id="generator-form">
+            <div class="section-head">
+              <h2>Content</h2>
+              <p>Supports single lines, multiple lines, and full paragraphs.</p>
+            </div>
+
+            <label class="field field-full">
+              <span>Text</span>
+              <textarea
+                id="text"
+                rows="8"
+                placeholder="Type or paste your text here."
+              ></textarea>
+            </label>
+
+            <div class="grid two">
+              <label class="field">
+                <span>Filename</span>
+                <input id="filename" type="text" value="generated-document" />
+              </label>
+
+              <label class="field">
+                <span>Format</span>
+                <select id="format">
+                  <option value="docx">MS Word (.docx)</option>
+                  <option value="xlsx">MS Excel (.xlsx)</option>
+                  <option value="pdf">PDF (.pdf)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="section-head minor">
+              <h2>Style</h2>
+              <p>Optional formatting for the inserted text.</p>
+            </div>
+
+            <div class="grid two">
+              <label class="field">
+                <span>Font</span>
+                <select id="font-family">
+                  <option value="Calibri">Calibri</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Courier New">Courier New</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Font Size</span>
+                <input id="font-size" type="number" min="8" max="48" value="14" />
+              </label>
+
+              <label class="field">
+                <span>Color</span>
+                <input id="color" type="color" value="#1f3b73" />
+              </label>
+
+              <label class="field">
+                <span>Alignment</span>
+                <select id="alignment">
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
+                  <option value="justify">Justify</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <label class="check-field">
+                <input id="bold" type="checkbox" />
+                <span>Bold</span>
+              </label>
+              <label class="check-field">
+                <input id="italic" type="checkbox" />
+                <span>Italic</span>
+              </label>
+            </div>
+
+            <div class="section-head minor">
+              <h2>Placement</h2>
+              <p>The available controls update based on the selected format.</p>
+            </div>
+
+            <div id="word-placement" class="placement-group">
+              <div class="grid two">
+                <label class="field">
+                  <span>Word Location</span>
+                  <select id="word-location">
+                    <option value="body">Body</option>
+                    <option value="header">Header</option>
+                    <option value="footer">Footer</option>
+                    <option value="specific_page">Specific Page</option>
+                    <option value="table_cell">Table Cell</option>
+                  </select>
+                </label>
+
+                <label class="field page-only hidden">
+                  <span>Page Number</span>
+                  <input id="word-page" type="number" min="1" max="50" value="2" />
+                </label>
+              </div>
+
+              <div class="grid two table-only hidden">
+                <label class="field">
+                  <span>Table Rows</span>
+                  <input id="table-rows" type="number" min="1" max="12" value="3" />
+                </label>
+                <label class="field">
+                  <span>Table Columns</span>
+                  <input id="table-cols" type="number" min="1" max="12" value="3" />
+                </label>
+                <label class="field">
+                  <span>Target Row</span>
+                  <input id="table-row" type="number" min="1" max="12" value="2" />
+                </label>
+                <label class="field">
+                  <span>Target Column</span>
+                  <input id="table-col" type="number" min="1" max="12" value="2" />
+                </label>
+              </div>
+            </div>
+
+            <div id="excel-placement" class="placement-group hidden">
+              <div class="grid two">
+                <label class="field">
+                  <span>Sheet Name</span>
+                  <input id="sheet-name" type="text" value="Sheet1" maxlength="31" />
+                </label>
+                <label class="field">
+                  <span>Cell</span>
+                  <input id="excel-cell" type="text" value="B2" />
+                </label>
+                <label class="field">
+                  <span>Row</span>
+                  <input id="excel-row" type="number" min="1" value="2" />
+                </label>
+                <label class="field">
+                  <span>Column</span>
+                  <input id="excel-col" type="number" min="1" value="2" />
+                </label>
+              </div>
+
+              <div class="excel-entry-tools">
+                <button id="save-excel-entry" type="button">Save This Cell</button>
+                <button id="clear-excel-entries" type="button" class="secondary hidden">
+                  Clear Saved Cells
+                </button>
+              </div>
+
+              <div class="grid two excel-advance-grid">
+                <label class="field">
+                  <span>After Save</span>
+                  <select id="excel-advance-mode">
+                    <option value="row">Go to next row</option>
+                    <option value="column">Go to next column</option>
+                    <option value="stay">Stay on this cell</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="saved-entries">
+                <p class="saved-entries-label">Saved Excel cells for this workbook</p>
+                <div id="excel-entry-list" class="entry-list">
+                  <p class="empty-state">No saved cells yet. Save one, then move to the next row or column.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="pdf-placement" class="placement-group hidden">
+              <div class="grid two">
+                <label class="field">
+                  <span>PDF Page</span>
+                  <input id="pdf-page" type="number" min="1" max="50" value="1" />
+                </label>
+                <label class="field">
+                  <span>X Position (mm)</span>
+                  <input id="pdf-x" type="number" min="5" max="170" value="24" />
+                </label>
+                <label class="field">
+                  <span>Y Position (mm)</span>
+                  <input id="pdf-y" type="number" min="5" max="250" value="30" />
+                </label>
+                <label class="field">
+                  <span>Box Width (mm)</span>
+                  <input id="pdf-width" type="number" min="20" max="180" value="150" />
+                </label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="download-button" type="submit">Download Document</button>
+              <p id="status-message" class="status-message">Ready to generate.</p>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="section-head">
+            <h2>Preview</h2>
+            <p>A quick visual guide for the current placement settings.</p>
+          </div>
+
+          <div class="meta">
+            <div>
+              <span class="meta-label">Format</span>
+              <strong id="meta-format">MS Word</strong>
+            </div>
+            <div>
+              <span class="meta-label">Placement</span>
+              <strong id="meta-placement">Body</strong>
+            </div>
+          </div>
+
+          <div class="preview-wrap">
+            <div id="word-preview" class="page-card word-card">
+              <div id="word-header" class="slot">Header</div>
+              <div id="word-body" class="body-slot">Your text will appear here.</div>
+              <div id="word-footer" class="slot">Footer</div>
+              <span id="word-page-pill" class="page-pill hidden">Page 2</span>
+              <div id="word-table" class="word-table hidden"></div>
+            </div>
+
+            <div id="excel-preview" class="page-card excel-card hidden">
+              <div class="excel-topbar">
+                <span id="excel-sheet-preview">Sheet1</span>
+                <span id="excel-cell-preview">B2</span>
+              </div>
+              <div id="excel-grid" class="excel-grid"></div>
+            </div>
+
+            <div id="pdf-preview" class="page-card pdf-card hidden">
+              <span id="pdf-page-pill" class="page-pill">Page 1</span>
+              <div id="pdf-box" class="pdf-box">Your text will appear here.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../static/app.js"></script>
+  </body>
+</html>
